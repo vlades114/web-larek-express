@@ -13,8 +13,8 @@ const router = Router();
 
 router.post('/auth/login', validateAuthBody, login);
 router.post('/auth/register', validateRegisterBody, register);
-router.get('/auth/token', refreshAccessToken);
-router.get('/auth/logout', logout);
+router.post('/auth/token', refreshAccessToken);
+router.post('/auth/logout', logout);
 router.get('/auth/user', auth, getCurrentUser);
 
 export default router;

@@ -7,20 +7,14 @@ import asyncHandler from '../utils/async-handler';
 import UnauthorizedError from '../errors/unauthorized-error';
 import NotFoundError from '../errors/not-found-error';
 import ConflictError from '../errors/conflict-error';
-
-const { NODE_ENV, JWT_SECRET } = process.env;
-const secret = (
-  NODE_ENV === 'production' ? JWT_SECRET : 'dev-secret'
-) as string;
+import config from '../config';
 
 const generateTokens = (_id: string) => {
-  const accessToken = jwt.sign({ _id }, secret, {
-    expiresIn: (process.env.AUTH_ACCESS_TOKEN_EXPIRY
-      || '10m') as jwt.SignOptions['expiresIn'],
+  const accessToken = jwt.sign({ _id }, config.JWT_SECRET, {
+    expiresIn: config.AUTH_ACCESS_TOKEN_EXPIRY as jwt.SignOptions['expiresIn'],
   });
-  const refreshToken = jwt.sign({ _id }, secret, {
-    expiresIn: (process.env.AUTH_REFRESH_TOKEN_EXPIRY
-      || '7d') as jwt.SignOptions['expiresIn'],
+  const refreshToken = jwt.sign({ _id }, config.JWT_SECRET, {
+    expiresIn: config.AUTH_REFRESH_TOKEN_EXPIRY as jwt.SignOptions['expiresIn'],
   });
   return { accessToken, refreshToken };
 };
@@ -47,9 +41,7 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
     httpOnly: true,
     sameSite: 'lax',
     secure: false,
-    maxAge: ms(
-      (process.env.AUTH_REFRESH_TOKEN_EXPIRY || '7d') as ms.StringValue,
-    ),
+    maxAge: ms(config.AUTH_REFRESH_TOKEN_EXPIRY as ms.StringValue),
     path: '/',
   });
 
@@ -74,9 +66,7 @@ export const register = asyncHandler(async (req: Request, res: Response) => {
       httpOnly: true,
       sameSite: 'lax',
       secure: false,
-      maxAge: ms(
-        (process.env.AUTH_REFRESH_TOKEN_EXPIRY || '7d') as ms.StringValue,
-      ),
+      maxAge: ms(config.AUTH_REFRESH_TOKEN_EXPIRY as ms.StringValue),
       path: '/',
     });
 
@@ -118,7 +108,7 @@ export const refreshAccessToken = asyncHandler(
 
     let payload: { _id: string };
     try {
-      payload = jwt.verify(refreshToken, secret) as { _id: string };
+      payload = jwt.verify(refreshToken, config.JWT_SECRET) as { _id: string };
     } catch {
       throw new UnauthorizedError('Невалидный токен');
     }
@@ -144,9 +134,7 @@ export const refreshAccessToken = asyncHandler(
       httpOnly: true,
       sameSite: 'lax',
       secure: false,
-      maxAge: ms(
-        (process.env.AUTH_REFRESH_TOKEN_EXPIRY || '7d') as ms.StringValue,
-      ),
+      maxAge: ms(config.AUTH_REFRESH_TOKEN_EXPIRY as ms.StringValue),
       path: '/',
     });
 
@@ -166,7 +154,7 @@ export const logout = asyncHandler(async (req: Request, res: Response) => {
 
   let payload: { _id: string };
   try {
-    payload = jwt.verify(refreshToken, secret) as { _id: string };
+    payload = jwt.verify(refreshToken, config.JWT_SECRET) as { _id: string };
   } catch {
     throw new UnauthorizedError('Невалидный токен');
   }

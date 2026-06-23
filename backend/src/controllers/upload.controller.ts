@@ -1,9 +1,10 @@
-import { Request, Response } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import asyncHandler from '../utils/async-handler';
+import BadRequestError from '../errors/bad-request-error';
 
-const uploadFile = asyncHandler(async (req: Request, res: Response) => {
+const uploadFile = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
   if (!req.file) {
-    return res.status(400).json({ message: 'Файл не загружен' });
+    return next(new BadRequestError('Файл не загружен'));
   }
 
   return res.json({

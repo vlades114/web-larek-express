@@ -10,6 +10,7 @@ import authRoutes from './routes/auth.routes';
 import uploadRoutes from './routes/upload.routes';
 import errorHandler from './middlewares/error-handler';
 import { requestLogger, errorLogger } from './middlewares/logger';
+import limiter from './middlewares/rate-limiter';
 
 const app = express();
 
@@ -22,6 +23,8 @@ app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use(requestLogger);
+
+app.use(limiter);
 
 app.use(productRoutes);
 app.use(orderRoutes);

@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import fs from 'fs';
 import path from 'path';
+import { MongoServerError } from 'mongodb';
 import Product from '../models/product.model';
 import asyncHandler from '../utils/async-handler';
 import NotFoundError from '../errors/not-found-error';
@@ -33,7 +34,7 @@ export const createProduct = asyncHandler(
       }
       return res.status(201).json(product);
     } catch (err: unknown) {
-      if (err instanceof Error && (err as any).code === 11000) {
+      if (err instanceof MongoServerError && err.code === 11000) {
         return next(new ConflictError('Товар с таким названием уже существует'));
       }
       return next(err);
@@ -72,7 +73,7 @@ export const updateProduct = asyncHandler(
 
       return res.json(product);
     } catch (err: unknown) {
-      if (err instanceof Error && (err as any).code === 11000) {
+      if (err instanceof MongoServerError && err.code === 11000) {
         return next(new ConflictError('Товар с таким названием уже существует'));
       }
       return next(err);
