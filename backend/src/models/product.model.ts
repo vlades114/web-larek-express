@@ -44,7 +44,7 @@ productSchema.post('findOneAndDelete', function (doc) {
   if (doc?.image?.fileName) {
     const baseName = path.basename(doc.image.fileName);
     const filePath = path.join(
-      __dirname, '..', '..', 'public', config.UPLOAD_PATH, baseName,
+      __dirname, '..', 'public', config.UPLOAD_PATH, baseName,
     );
     if (fs.existsSync(filePath)) {
       fs.unlinkSync(filePath);

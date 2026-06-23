@@ -7,8 +7,8 @@ import { NotFoundError } from '../errors/not-found-error';
 import { ConflictError } from '../errors/conflict-error';
 import { config } from '../config';
 
-const UPLOAD_PATH = path.join(__dirname, '..', '..', 'public', config.UPLOAD_PATH);
-const UPLOAD_PATH_TEMP = path.join(__dirname, '..', '..', 'public', config.UPLOAD_PATH_TEMP);
+const UPLOAD_PATH = path.join(__dirname, '..', 'public', config.UPLOAD_PATH);
+const UPLOAD_PATH_TEMP = path.join(__dirname, '..', 'public', config.UPLOAD_PATH_TEMP);
 
 const moveFileToPermanent = (fileName: string) => {
   const baseName = path.basename(fileName);

@@ -3,7 +3,7 @@ import path from 'path';
 import fs from 'fs';
 import { config } from '../config';
 
-const tempDir = path.join(__dirname, '..', '..', 'public', config.UPLOAD_PATH_TEMP);
+const tempDir = path.join(__dirname, '..', 'public', config.UPLOAD_PATH_TEMP);
 
 if (!fs.existsSync(tempDir)) {
   fs.mkdirSync(tempDir, { recursive: true });
