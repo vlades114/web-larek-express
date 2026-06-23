@@ -2,11 +2,12 @@ import { celebrate, Joi, Segments } from 'celebrate';
 
 export const validateProductBody = celebrate({
   [Segments.BODY]: Joi.object().keys({
-    title: Joi.string().min(2).max(30).required().messages({
-      'string.min': 'Название товара должно быть не короче 2 символов',
-      'string.max': 'Название товара должно быть не длиннее 30 символов',
-      'any.required': 'Название товара обязательно',
-    }),
+    title: Joi.string().min(2).max(30).required()
+      .messages({
+        'string.min': 'Название товара должно быть не короче 2 символов',
+        'string.max': 'Название товара должно быть не длиннее 30 символов',
+        'any.required': 'Название товара обязательно',
+      }),
     image: Joi.object({
       fileName: Joi.string().required(),
       originalName: Joi.string().required(),

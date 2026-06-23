@@ -1,6 +1,6 @@
-import { CustomError } from './custom-error';
+import CustomError from './custom-error';
 
-export class ConflictError extends CustomError {
+export default class ConflictError extends CustomError {
   constructor(message: string) {
     super(409, message);
   }

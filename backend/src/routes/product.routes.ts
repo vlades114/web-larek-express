@@ -10,7 +10,7 @@ import {
   validateProductUpdateBody,
   validateObjId,
 } from '../middlewares/validate';
-import { auth } from '../middlewares/auth';
+import auth from '../middlewares/auth';
 
 const router = Router();
 

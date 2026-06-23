@@ -1,7 +1,7 @@
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
-import { config } from '../config';
+import config from '../config';
 
 const tempDir = path.join(__dirname, '..', 'public', config.UPLOAD_PATH_TEMP);
 
@@ -20,11 +20,7 @@ const storage = multer.diskStorage({
   },
 });
 
-const fileFilter = (
-  _req: Express.Request,
-  file: Express.Multer.File,
-  cb: multer.FileFilterCallback,
-) => {
+const fileFilter: multer.Options['fileFilter'] = (_req, file, cb) => {
   const allowedTypes = [
     'image/png',
     'image/jpg',

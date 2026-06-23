@@ -1,7 +1,7 @@
 import { Router } from 'express';
-import { uploadFile } from '../controllers/upload.controller';
+import uploadFile from '../controllers/upload.controller';
 import fileMiddleware from '../middlewares/file';
-import { auth } from '../middlewares/auth';
+import auth from '../middlewares/auth';
 
 const router = Router();
 

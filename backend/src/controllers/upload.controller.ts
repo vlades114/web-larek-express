@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
-import { asyncHandler } from '../utils/async-handler';
+import asyncHandler from '../utils/async-handler';
 
-export const uploadFile = asyncHandler(async (req: Request, res: Response) => {
+const uploadFile = asyncHandler(async (req: Request, res: Response) => {
   if (!req.file) {
     return res.status(400).json({ message: 'Файл не загружен' });
   }
@@ -11,3 +11,5 @@ export const uploadFile = asyncHandler(async (req: Request, res: Response) => {
     originalName: req.file.originalname,
   });
 });
+
+export default uploadFile;

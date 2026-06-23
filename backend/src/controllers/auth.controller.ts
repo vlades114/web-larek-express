@@ -3,25 +3,25 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import ms from 'ms';
 import User from '../models/user.model';
-import { asyncHandler } from '../utils/async-handler';
-import { UnauthorizedError } from '../errors/unauthorized-error';
-import { NotFoundError } from '../errors/not-found-error';
-import { ConflictError } from '../errors/conflict-error';
+import asyncHandler from '../utils/async-handler';
+import UnauthorizedError from '../errors/unauthorized-error';
+import NotFoundError from '../errors/not-found-error';
+import ConflictError from '../errors/conflict-error';
 
 const { NODE_ENV, JWT_SECRET } = process.env;
-const secret = (NODE_ENV === 'production' ? JWT_SECRET : 'dev-secret') as string;
+const secret = (
+  NODE_ENV === 'production' ? JWT_SECRET : 'dev-secret'
+) as string;
 
 const generateTokens = (_id: string) => {
-  const accessToken = jwt.sign(
-    { _id },
-    secret,
-    { expiresIn: (process.env.AUTH_ACCESS_TOKEN_EXPIRY || '10m') as jwt.SignOptions['expiresIn'] },
-  );
-  const refreshToken = jwt.sign(
-    { _id },
-    secret,
-    { expiresIn: (process.env.AUTH_REFRESH_TOKEN_EXPIRY || '7d') as jwt.SignOptions['expiresIn'] },
-  );
+  const accessToken = jwt.sign({ _id }, secret, {
+    expiresIn: (process.env.AUTH_ACCESS_TOKEN_EXPIRY
+      || '10m') as jwt.SignOptions['expiresIn'],
+  });
+  const refreshToken = jwt.sign({ _id }, secret, {
+    expiresIn: (process.env.AUTH_REFRESH_TOKEN_EXPIRY
+      || '7d') as jwt.SignOptions['expiresIn'],
+  });
   return { accessToken, refreshToken };
 };
 
@@ -47,7 +47,9 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
     httpOnly: true,
     sameSite: 'lax',
     secure: false,
-    maxAge: ms((process.env.AUTH_REFRESH_TOKEN_EXPIRY || '7d') as ms.StringValue),
+    maxAge: ms(
+      (process.env.AUTH_REFRESH_TOKEN_EXPIRY || '7d') as ms.StringValue,
+    ),
     path: '/',
   });
 
@@ -72,7 +74,9 @@ export const register = asyncHandler(async (req: Request, res: Response) => {
       httpOnly: true,
       sameSite: 'lax',
       secure: false,
-      maxAge: ms((process.env.AUTH_REFRESH_TOKEN_EXPIRY || '7d') as ms.StringValue),
+      maxAge: ms(
+        (process.env.AUTH_REFRESH_TOKEN_EXPIRY || '7d') as ms.StringValue,
+      ),
       path: '/',
     });
 
@@ -89,64 +93,70 @@ export const register = asyncHandler(async (req: Request, res: Response) => {
   }
 });
 
-export const getCurrentUser = asyncHandler(async (req: Request, res: Response) => {
-  const { _id } = (req as any).user;
+export const getCurrentUser = asyncHandler(
+  async (req: Request, res: Response) => {
+    const { _id } = (req as any).user;
 
-  const user = await User.findById(_id);
-  if (!user) {
-    throw new NotFoundError('Пользователь не найден');
-  }
+    const user = await User.findById(_id);
+    if (!user) {
+      throw new NotFoundError('Пользователь не найден');
+    }
 
-  return res.json({
-    user: { email: user.email, name: user.name },
-    success: true,
-  });
-});
+    return res.json({
+      user: { email: user.email, name: user.name },
+      success: true,
+    });
+  },
+);
 
-export const refreshAccessToken = asyncHandler(async (req: Request, res: Response) => {
-  const { refreshToken } = req.cookies;
-  if (!refreshToken) {
-    throw new UnauthorizedError('Необходима авторизация');
-  }
+export const refreshAccessToken = asyncHandler(
+  async (req: Request, res: Response) => {
+    const { refreshToken } = req.cookies;
+    if (!refreshToken) {
+      throw new UnauthorizedError('Необходима авторизация');
+    }
 
-  let payload: { _id: string };
-  try {
-    payload = jwt.verify(refreshToken, secret) as { _id: string };
-  } catch {
-    throw new UnauthorizedError('Невалидный токен');
-  }
+    let payload: { _id: string };
+    try {
+      payload = jwt.verify(refreshToken, secret) as { _id: string };
+    } catch {
+      throw new UnauthorizedError('Невалидный токен');
+    }
 
-  const user = await User.findById(payload._id).select('+tokens');
-  if (!user) {
-    throw new NotFoundError('Пользователь не найден');
-  }
+    const user = await User.findById(payload._id).select('+tokens');
+    if (!user) {
+      throw new NotFoundError('Пользователь не найден');
+    }
 
-  const tokenExists = user.tokens.some((t) => t.token === refreshToken);
-  if (!tokenExists) {
-    throw new UnauthorizedError('Невалидный токен');
-  }
+    const tokenExists = user.tokens.some((t) => t.token === refreshToken);
+    if (!tokenExists) {
+      throw new UnauthorizedError('Невалидный токен');
+    }
 
-  const tokens = generateTokens(user._id.toString());
+    const tokens = generateTokens(user._id.toString());
 
-  user.tokens = user.tokens.map((t) =>
-    t.token === refreshToken ? { token: tokens.refreshToken } : t,
-  );
-  await user.save();
+    user.tokens = user.tokens.map(
+      (t) => (t.token === refreshToken ? { token: tokens.refreshToken } : t),
+    );
+    await user.save();
 
-  res.cookie('refreshToken', tokens.refreshToken, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: false,
-    maxAge: ms((process.env.AUTH_REFRESH_TOKEN_EXPIRY || '7d') as ms.StringValue),
-    path: '/',
-  });
+    res.cookie('refreshToken', tokens.refreshToken, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: false,
+      maxAge: ms(
+        (process.env.AUTH_REFRESH_TOKEN_EXPIRY || '7d') as ms.StringValue,
+      ),
+      path: '/',
+    });
 
-  return res.json({
-    user: { email: user.email, name: user.name },
-    success: true,
-    accessToken: tokens.accessToken,
-  });
-});
+    return res.json({
+      user: { email: user.email, name: user.name },
+      success: true,
+      accessToken: tokens.accessToken,
+    });
+  },
+);
 
 export const logout = asyncHandler(async (req: Request, res: Response) => {
   const { refreshToken } = req.cookies;

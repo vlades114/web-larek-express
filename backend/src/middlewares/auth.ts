@@ -1,11 +1,11 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
-import { UnauthorizedError } from '../errors/unauthorized-error';
+import UnauthorizedError from '../errors/unauthorized-error';
 
 const { NODE_ENV, JWT_SECRET } = process.env;
 const secret = (NODE_ENV === 'production' ? JWT_SECRET : 'dev-secret') as string;
 
-export const auth = (req: Request, _res: Response, next: NextFunction) => {
+const auth = (req: Request, _res: Response, next: NextFunction) => {
   const { authorization } = req.headers;
 
   if (!authorization || !authorization.startsWith('Bearer ')) {
@@ -22,3 +22,5 @@ export const auth = (req: Request, _res: Response, next: NextFunction) => {
     return next(new UnauthorizedError('Необходима авторизация'));
   }
 };
+
+export default auth;

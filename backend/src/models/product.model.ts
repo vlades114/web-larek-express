@@ -1,7 +1,7 @@
 import mongoose, { Schema } from 'mongoose';
 import fs from 'fs';
 import path from 'path';
-import { config } from '../config';
+import config from '../config';
 
 export interface IProduct {
   title: string;
@@ -40,12 +40,10 @@ const productSchema = new Schema<IProduct>({
   },
 });
 
-productSchema.post('findOneAndDelete', function (doc) {
+productSchema.post('findOneAndDelete', (doc) => {
   if (doc?.image?.fileName) {
     const baseName = path.basename(doc.image.fileName);
-    const filePath = path.join(
-      __dirname, '..', 'public', config.UPLOAD_PATH, baseName,
-    );
+    const filePath = path.join(__dirname, '..', 'public', config.UPLOAD_PATH, baseName);
     if (fs.existsSync(filePath)) {
       fs.unlinkSync(filePath);
     }
